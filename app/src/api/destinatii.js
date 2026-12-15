@@ -1,9 +1,7 @@
-const API_URL = 'http://localhost:3001'
+const API_URL = 'http://localhost:3000/api'
 
-// Exercițiul 5c: cere o singură pagină, de 20 de destinații.
-// Întoarce obiectul primit ({ data, pages, items, ... }), nu doar lista.
-export async function getDestinatii(pagina) {
-  const response = await fetch(`${API_URL}/destinatii?_page=${pagina}&_per_page=20`)
+export async function getDestinatii() {
+  const response = await fetch(`${API_URL}/destinatii`)
 
   if (!response.ok) {
     throw new Error(`Serverul a răspuns cu ${response.status}`)

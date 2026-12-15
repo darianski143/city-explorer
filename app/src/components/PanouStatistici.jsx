@@ -1,62 +1,46 @@
 import { useEffect, useState } from 'react'
+import { getStatistici } from '../api/statistici.js'
 
+// Cifrele se calculează pe server, în SQL (COUNT și SUM), la ruta /api/statistici.
 export default function PanouStatistici() {
-  const [destinatii, setDestinatii] = useState([])
-  const [incarcare, setIncarcare] = useState(true)
-  const [eroare, setEroare] = useState(null)
   const [prag, setPrag] = useState('3')
+  const [tara, setTara] = useState('')
+  const [cifre, setCifre] = useState(null)
+  const [eroare, setEroare] = useState(null)
 
   useEffect(() => {
     async function incarca() {
       try {
-        const response = await fetch('http://localhost:3001/destinatii')
-        if (!response.ok) {
-          throw new Error(`Serverul a răspuns cu ${response.status}`)
-        }
-        const date = await response.json()
-        setDestinatii(date)
+        const date = await getStatistici(prag, tara.trim())
+        setCifre(date)
+        setEroare(null)
       } catch (err) {
         setEroare(err.message)
-      } finally {
-        setIncarcare(false)
       }
     }
     incarca()
-  }, [])
-
-  if (incarcare) {
-    return <p className="stare">Se încarcă statisticile...</p>
-  }
-  if (eroare) {
-    return <p className="stare eroare">Statistici indisponibile: {eroare}</p>
-  }
-
-  const filtrate = destinatii.filter((d) => d.zile >= Number(prag))
-  const totalZile = filtrate.reduce((suma, d) => suma + d.zile, 0)
-  const medie = filtrate.length === 0 ? 0 : totalZile / filtrate.length
+  }, [prag, tara])
 
   return (
     <section className="panou">
       <h2>Statistici</h2>
       <label>
         Cel puțin{' '}
-        <input
-          type="number"
-          value={prag}
-          onChange={(e) => setPrag(e.target.value)}
-        />{' '}
+        <input type="number" min="1" value={prag} onChange={(e) => setPrag(e.target.value)} />{' '}
         zile
+      </label>{' '}
+      <label>
+        Țara{' '}
+        <input type="text" value={tara} placeholder="toate" onChange={(e) => setTara(e.target.value)} />
       </label>
 
-      {filtrate.length === 0 && (
-        <p className="gol">Nicio destinație cu cel puțin {prag} zile.</p>
-      )}
+      {eroare && <p className="stare eroare">Statistici indisponibile: {eroare}</p>}
 
-      {filtrate.length > 0 && (
+      {!eroare && cifre && (
         <ul>
-          <li>Destinații: {filtrate.length}</li>
-          <li>Total zile: {totalZile}</li>
-          <li>Media: {medie.toFixed(1)} zile</li>
+          <li>Destinații: {cifre.destinatii}</li>
+          <li>Total zile: {cifre.zile}</li>
+          <li>Media: {cifre.medie} zile</li>
         </ul>
       )}
     </section>
